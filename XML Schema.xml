@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- Корневой элемент -->
+  <xs:element name="notebook">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="offices" minOccurs="1" maxOccurs="1"/>
+        <xs:element name="persons" minOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Элемент notebook содержит один offices и минимум один person -->
+  <xs:element name="notebook">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="offices" minOccurs="1"/>
+        <xs:element name="persons" minOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Элемент offices -->
+  <xs:element name="offices">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="office" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Элемент office -->
+  <xs:element name="office">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="code" type="xs:string" use="required"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+    <xs:unique name="uniqueOfficeCode">
+      <xs:selector xpath="office"/>
+      <xs:field xpath="@code"/>
+    </xs:unique>
+  </xs:element>
+
+  <!-- Элемент persons -->
+  <xs:element name="persons">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="person" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Элемент person -->
+  <xs:element name="person">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="first" type="xs:string"/>
+              <xs:element name="surname" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="address">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="city" type="xs:string"/>
+              <xs:element name="street" type="xs:string"/>
+              <xs:element name="index" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="phones" minOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="phone" type="phoneType" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="office" type="xs:string" use="required"/>
+      
+      <!-- Ограничение, что office должно совпадать с одним из атрибутов code в office -->
+      <xs:assert test="//@code = $current/@office"/>
+      
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Тип для phone -->
+  <xs:complexType name="phoneType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="type" type="phoneTypeEnum" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Ограничение для phone вида -->
+  <xs:simpleType name="phoneTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="home"/>
+      <xs:enumeration value="work"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Ограничения для index -->
+  <xs:simpleType name="indexType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\d{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Применение к элементу index -->
+  <xs:element name="index" type="indexType"/>
+
+</xs:schema>
